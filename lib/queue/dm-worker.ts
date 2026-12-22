@@ -1,3 +1,4 @@
+import { alertOwnerIfFlagged } from "@/lib/ops/owner-alert";
 import {
   classifySendError,
   hasLegacyUnconfirmedDelivery,
@@ -842,6 +843,11 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
       }
 
       delivered = true;
+      void alertOwnerIfFlagged({
+        campaignName: automation.name,
+        fromName: commenterName,
+        text: commentText,
+      });
       await prisma.dmLog.update({
         where: {
           automationId_commentId: {
@@ -1661,6 +1667,11 @@ async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
         }
       }
 
+      void alertOwnerIfFlagged({
+        campaignName: automation.name,
+        fromName: commenterName,
+        text: messageText,
+      });
       await prisma.dmLog.upsert({
         where: {
           automationId_commentId: {

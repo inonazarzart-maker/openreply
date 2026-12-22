@@ -1,3 +1,4 @@
+import { fillHebrewName } from "@/lib/hebrew-name";
 export interface MessageTrackedLink {
   slug: string;
   destinationUrl: string;
@@ -45,7 +46,7 @@ export function renderMessageWithoutLink({
   message: string;
   commenterName?: string | null;
 }) {
-  return message
+  return fillHebrewName(message, commenterName)
     .replace(/\{username\}/gi, commenterName ?? "there")
     .replace(/\s*\{link\}\s*/gi, " ")
     .trim();
@@ -79,7 +80,10 @@ export function renderMessageWithTracking({
   baseUrl?: string;
   recipientToken?: string;
 }) {
-  let rendered = message.replace(/\{username\}/gi, commenterName ?? "there");
+  let rendered = fillHebrewName(message, commenterName).replace(
+    /\{username\}/gi,
+    commenterName ?? "there"
+  );
   const primaryLink = trackedLinks?.[0];
 
   if (!primaryLink) return rendered;
