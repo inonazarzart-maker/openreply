@@ -1506,11 +1506,12 @@ async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
 
     // Already replied to this message (or deliberately skipped it) — a retry
     // of the job must not send a second DM.
-    if (
-      existingLog?.status === "SENT" ||
-      existingLog?.status === "SKIPPED_PLAN_LIMIT" ||
-      existingLog?.dmDeliveryUnconfirmed
-    ) {
+    // One reply per inbound message: if a campaign already answered it, a
+    // retry must not let a later campaign answer too.
+    if (existingLog?.status === "SENT" || existingLog?.dmDeliveryUnconfirmed) {
+      return;
+    }
+    if (existingLog?.status === "SKIPPED_PLAN_LIMIT") {
       continue;
     }
 
@@ -1691,6 +1692,8 @@ async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
           errorMessage: null,
         },
       });
+      // Answered: a message matching two campaigns gets one reply, not two.
+      return;
     } catch (error) {
       await releaseWorkspaceDMReservation(
         automation.workspaceId,
